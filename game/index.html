@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twin Postcards — Spot the Difference</title>
+<meta name="description" content="Twin Postcards: a cozy spot-the-difference tour of eight illustrated places. Two near-identical pictures, a handful of hidden changes, one sharp pair of eyes.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ======================= title screen ======================= -->
+  <section id="screen-title" class="screen is-active">
+    <div class="title-card">
+      <div class="title-stamp" aria-hidden="true">✉</div>
+      <h1>Twin <span>Postcards</span></h1>
+      <p class="title-tagline">A spot-the-difference tour of eight illustrated places.
+        Every postcard arrives twice — with a few sneaky changes.</p>
+      <div id="title-preview" class="title-preview" aria-hidden="true"></div>
+      <div class="difficulty-row" role="radiogroup" aria-label="Difficulty">
+        <button type="button" class="difficulty-chip" data-difficulty="relaxed">
+          <strong>Relaxed</strong><small>No clock · 5 hearts · 5 hints</small>
+        </button>
+        <button type="button" class="difficulty-chip is-selected" data-difficulty="timed">
+          <strong>Timed</strong><small>3 minutes · 3 hearts · 3 hints</small>
+        </button>
+        <button type="button" class="difficulty-chip" data-difficulty="expert">
+          <strong>Expert</strong><small>2 minutes · 2 hearts · 2 hints</small>
+        </button>
+      </div>
+      <button type="button" id="play-button" class="big-button">▶&ensp;Start the tour</button>
+      <p class="title-how">Click either picture to mark a difference. Wrong clicks cost a heart.
+        Keys: arrows + Enter to mark, <kbd>H</kbd> hint, <kbd>M</kbd> magnifier, <kbd>P</kbd> pause.</p>
+    </div>
+  </section>
+
+  <!-- ======================= level map ======================= -->
+  <section id="screen-map" class="screen">
+    <header class="map-header">
+      <button type="button" id="map-back" class="ghost-button">← Title</button>
+      <div>
+        <h2>Choose a postcard</h2>
+        <p>Finish one to unlock the next. Earn up to three stars each.</p>
+      </div>
+      <div id="map-stars" class="map-stars">0 / 24 stars</div>
+    </header>
+    <div id="level-map" class="level-map"></div>
+  </section>
+
+  <!-- ======================= play screen ======================= -->
+  <section id="screen-play" class="screen">
+    <header class="play-header">
+      <button type="button" id="quit-button" class="ghost-button">← Map</button>
+      <div class="level-heading">
+        <div id="level-place" class="level-place">Postcard 1</div>
+        <h2 id="level-name">Harbor Dawn</h2>
+      </div>
+      <div class="header-tools">
+        <button type="button" id="magnifier-button" class="tool-button" title="Magnifier (M)">🔍<span>Lens</span></button>
+        <button type="button" id="sound-button" class="tool-button" title="Sound on/off">🔊<span>Sound</span></button>
+        <button type="button" id="pause-button" class="tool-button" title="Pause (P)">⏸<span>Pause</span></button>
+      </div>
+    </header>
+
+    <div class="hud">
+      <div class="hud-box hud-score">
+        <span class="hud-label">Score</span>
+        <strong id="score-value">0</strong>
+        <span id="combo-value" class="combo-value"></span>
+      </div>
+      <div class="hud-center">
+        <div id="counter" class="counter">0 of 9 found · 9 remain</div>
+        <div id="progress-dots" class="progress-dots"></div>
+      </div>
+      <div class="hud-box hud-timer" id="timer-wrap">
+        <span class="hud-label">Time</span>
+        <strong id="timer-value">3:00</strong>
+        <span class="timer-track"><span id="timer-bar"></span></span>
+      </div>
+      <div class="hud-box hud-lives">
+        <span class="hud-label">Hearts</span>
+        <span id="lives" class="lives"></span>
+      </div>
+      <button type="button" id="hint-button" class="hint-button">
+        💡 Hint <span id="hint-count" class="hint-count">3</span>
+      </button>
+    </div>
+
+    <main class="panels">
+      <figure class="panel" id="panel-a">
+        <figcaption><span class="panel-tag">Original</span></figcaption>
+        <div class="picture-frame">
+          <div class="picture"></div>
+          <div class="marker-layer"></div>
+          <div class="hint-layer"></div>
+          <div class="crosshair"></div>
+        </div>
+      </figure>
+      <div class="versus-badge" aria-hidden="true">vs</div>
+      <figure class="panel" id="panel-b">
+        <figcaption><span class="panel-tag panel-tag-twin">Twin</span></figcaption>
+        <div class="picture-frame">
+          <div class="picture"></div>
+          <div class="marker-layer"></div>
+          <div class="hint-layer"></div>
+          <div class="crosshair"></div>
+        </div>
+      </figure>
+    </main>
+
+    <footer class="play-footer">
+      <span>Click a difference on <strong>either</strong> picture · rings mark your finds on both</span>
+      <span class="footer-keys"><kbd>←↑↓→</kbd> crosshair · <kbd>Enter</kbd> mark · <kbd>H</kbd> hint · <kbd>M</kbd> lens · <kbd>P</kbd> pause</span>
+    </footer>
+  </section>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <!-- ======================= pause overlay ======================= -->
+  <div id="pause-overlay" class="overlay">
+    <div class="dialog-card">
+      <h2>Paused</h2>
+      <p>The postcards will wait. Take a breath, blink twice.</p>
+      <button type="button" id="resume-button" class="big-button">▶&ensp;Keep looking</button>
+      <button type="button" id="pause-quit-button" class="ghost-button">Back to the map</button>
+    </div>
+  </div>
+
+  <!-- ======================= end dialog ======================= -->
+  <div id="end-dialog" class="overlay">
+    <div class="dialog-card">
+      <div id="end-stars"></div>
+      <h2 id="end-title">Postcard complete!</h2>
+      <p id="end-subtitle"></p>
+      <div id="end-breakdown" class="breakdown"></div>
+      <button type="button" id="next-level-button" class="big-button">Next postcard →</button>
+      <div class="dialog-row">
+        <button type="button" id="replay-button" class="ghost-button">↻ Play again</button>
+        <button type="button" id="end-map-button" class="ghost-button">Back to the map</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
